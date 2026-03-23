@@ -1,3 +1,6 @@
+"use client";
+import { useState, useEffect } from "react";
+
 export default function Home() {
   const links = [
     {
@@ -28,17 +31,17 @@ export default function Home() {
       )
     },
     {
-      title: "YouTube",
-      url: "https://youtube.com",
+      title: "Writeups",
+      url: "#",
       icon: (
-        <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
-          <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
         </svg>
       )
     },
     {
       title: "Email",
-      url: "mailto:hello@example.com",
+      url: "mailto:marungfikartsani@gmail.com",
       icon: (
         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
@@ -47,8 +50,54 @@ export default function Home() {
     }
   ];
 
+  // State untuk efek ketikan (Typewriter)
+  const [text, setText] = useState("");
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [loopNum, setLoopNum] = useState(0);
+  const [typingSpeed, setTypingSpeed] = useState(150);
+  const names = ["M. ARUNG FIKARTSANI", "aru-rajaiblis"];
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      const i = loopNum % names.length;
+      const fullText = names[i];
+
+      if (isDeleting) {
+        setText(fullText.substring(0, text.length - 1));
+        setTypingSpeed(50); // Kecepatan saat menghapus
+      } else {
+        setText(fullText.substring(0, text.length + 1));
+        setTypingSpeed(150); // Kecepatan saat mengetik
+      }
+
+      if (!isDeleting && text === fullText) {
+        setTimeout(() => setIsDeleting(true), 2500); // Jeda sebelum teks dihapus
+      } else if (isDeleting && text === "") {
+        setIsDeleting(false);
+        setLoopNum(loopNum + 1);
+      }
+    }, typingSpeed);
+
+    return () => clearTimeout(timer);
+  }, [text, isDeleting, loopNum, typingSpeed]);
+
+  // State untuk partikel background
+  const [particles, setParticles] = useState<{id: number, size: number, left: number, top: number, duration: number, delay: number}[]>([]);
+  useEffect(() => {
+    setParticles(
+      Array.from({ length: 40 }).map((_, i) => ({
+        id: i,
+        size: Math.random() * 3 + 1, // Ukuran random 1px - 4px
+        left: Math.random() * 100,
+        top: Math.random() * 100,
+        duration: Math.random() * 15 + 10, // Durasi terbang random 10s - 25s
+        delay: Math.random() * 5,
+      }))
+    );
+  }, []);
+
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-zinc-100 font-sans flex flex-col items-center py-16 px-4 selection:bg-[#38bdf8] selection:text-white">
+    <div className="relative min-h-screen bg-[#0a0a0a] text-zinc-100 font-sans flex flex-col items-center py-16 px-4 selection:bg-[#38bdf8] selection:text-white overflow-hidden">
       {/* CSS untuk Stagger Animation Tanpa Ubah Config Tailwind */}
       <style dangerouslySetInnerHTML={{__html: `
         @keyframes fadeInUp {
@@ -59,9 +108,29 @@ export default function Home() {
           animation: fadeInUp 0.6s ease-out forwards;
           opacity: 0;
         }
+        @keyframes floatParticle {
+          0% { transform: translateY(0px) translateX(0px); opacity: 0; }
+          20% { opacity: 0.8; }
+          80% { opacity: 0.8; }
+          100% { transform: translateY(-150px) translateX(30px); opacity: 0; }
+        }
+        @keyframes blink {
+          0%, 100% { opacity: 1; }
+          50% { opacity: 0; }
+        }
       `}} />
 
-      <main className="w-full max-w-[480px] flex flex-col items-center gap-8">
+      {/* Background Particles */}
+      <div className="fixed inset-0 z-0 pointer-events-none">
+        {particles.map((p) => (
+          <div key={p.id} className="absolute rounded-full bg-[#38bdf8] shadow-[0_0_8px_rgba(56,189,248,0.8)]" style={{
+            width: p.size, height: p.size, left: p.left + '%', top: p.top + '%',
+            animation: `floatParticle ${p.duration}s linear ${p.delay}s infinite`
+          }} />
+        ))}
+      </div>
+
+      <main className="relative z-10 w-full max-w-[480px] flex flex-col items-center gap-8">
         {/* Profile Section */}
         <div className="flex flex-col items-center gap-4 animate-fade-in-up" style={{ animationDelay: '0.1s' }}>
           <div className="w-24 h-24 rounded-full bg-zinc-800 border-2 border-[#38bdf8] flex items-center justify-center overflow-hidden shadow-[0_0_15px_rgba(56,189,248,0.3)]">
@@ -70,9 +139,12 @@ export default function Home() {
               <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
             </svg>
           </div>
-          <div className="text-center">
-            <h1 className="text-2xl font-bold tracking-tight mb-1">M. Arung Fikartsani</h1>
-            <p className="text-zinc-400 font-medium">Vibe Coder ✨ | Building cool stuff with AI</p>
+          <div className="text-center flex flex-col items-center">
+            <h1 className="text-2xl font-bold tracking-tight mb-1 flex items-center justify-center gap-1 min-h-[32px]">
+              <span>{text}</span>
+              <span className="w-[3px] h-6 bg-[#38bdf8] inline-block rounded-sm" style={{ animation: 'blink 1s step-end infinite' }}></span>
+            </h1>
+            <p className="text-zinc-400 font-medium">Vibe Coder ✨ | Building cool stuff with AI & CTF Player</p>
           </div>
         </div>
 
